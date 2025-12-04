@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grizzly Bears TIDE Assignment</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for drag-and-drop */
+        .draggable {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .drop-target {
+            min-width: 100px;
+            height: 1.5em;
+            border-bottom: 2px dashed #9ca3af; /* Gray-400 */
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 4px;
+            margin: 0 4px;
+            font-weight: 500;
+            color: #1f2937; /* Gray-800 */
+            position: relative;
+        }
+
+        .drop-target.drag-over {
+            border-bottom-color: #3b82f6; /* Blue-500 */
+            background-color: #eff6ff; /* Blue-50 */
+        }
+
+        .dropped-word {
+            display: inline-block;
+            /* The background color (red/green) is applied via JS using Tailwind classes */
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: default;
+        }
+
+        /* NEW: Hide the button and instructions when the print dialog is active */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-xl rounded-xl p-6 md:p-10">
+
+        <header class="mb-8 border-b pb-4">
+            <h1 class="text-4xl font-extrabold text-gray-800 mb-2">Grizzly Bear TIDE Assignment</h1>
+            <p class="text-lg text-gray-600">Drag words from the bank into the blanks and complete the detailed writing sections.</p>
+        </header>
+
+        <!-- Source Text and Visual -->
+        <div class="mb-8 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-lg shadow-inner">
+            <h2 class="text-2xl font-bold text-yellow-800 mb-3">Source Text: Grizzly Bears</h2>
+            <div class="flex flex-col lg:flex-row gap-6">
+                <p class="text-gray-700 leading-relaxed lg:w-3/5">
+                    The North American Grizzly Bear (Ursus arctos horribilis) is a large mammal that can weigh over 800 pounds and stand up to eight feet tall on its hind legs. Their large size helps them stay warm in cold environments and gives them better access to food. They are classified as omnivores, meaning their diet is diverse and includes both plants and meat. They often consume berries, roots, fish, and smaller mammals. Grizzlies are most famous for their long, non-retractable claws, which they use primarily for digging up food, rather than climbing trees. While they are very powerful, they generally avoid human contact.
+                </p>
+                <div class="lg:w-2/5 flex flex-col items-center justify-center">
+                    <!-- Image URL: Grizzly Bear -->
+                    <img src="https://www.nwf.org/-/media/NEW-WEBSITE/Shared-Folder/Wildlife/Mammals/mammal_grizzy-bear_600x300.jpg" 
+                         alt="Image of a North American Grizzly Bear" 
+                         class="rounded-lg shadow-md mb-2 w-full h-auto max-h-56 object-cover"
+                         onerror="this.onerror=null; this.src='https://placehold.co/400x300/e9d5ff/6b21a8?text=Grizzly+Bear+Visual+Placeholder';">
+                    <small class="text-gray-500 text-center">[Image of a North American Grizzly Bear]</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visual Data Images for Size and Weight -->
+        <div class="mb-10 p-6 bg-gray-100 rounded-xl shadow-md border border-gray-200">
+            <h2 class="text-2xl font-bold text-gray-700 mb-4 border-b pb-2">Visual Data Reference: Size & Weight</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Height Comparison Image -->
+                <div class="p-4 bg-white rounded-lg shadow-lg flex flex-col items-center">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3 text-center">Height Comparison (Standing)</h3>
+                    <!-- Image URL: Height Comparison -->
+                    <img src="https://www.vitalground.org/wp-content/uploads/2018/07/JonFreeman_BartStanding_web-500x647.jpg" 
+                         alt="A grizzly bear standing next to an average human for scale." 
+                         class="rounded-lg shadow-md w-full h-auto max-h-56 object-contain"
+                         onerror="this.onerror=null; this.src='https://placehold.co/300x200/99f6e4/0d9488?text=Height+Scale+Placeholder';">
+                    <p class="text-sm mt-2 text-gray-600">The grizzly bear (8 ft) towers over the average human (6 ft).</p>
+                </div>
+
+                <!-- Weight Reference Image -->
+                <div class="p-4 bg-white rounded-lg shadow-lg flex flex-col items-center">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3 text-center">Weight Reference (800+ Pounds)</h3>
+                    <!-- Image URL: Weight Comparison -->
+                    <img src="https://live.staticflickr.com/65535/54963961675_f23f979312_b.jpg" 
+                         alt="A grizzly bear standing next to a large vending machine or refrigerator for weight comparison." 
+                         class="rounded-lg shadow-md w-full h-auto max-h-56 object-contain"
+                         onerror="this.onerror=null; this.src='https://placehold.co/300x200/fca5a5/ef4444?text=Weight+Scale+Placeholder';">
+                    <p class="text-sm mt-2 text-gray-600">The bear's weight (800+ lbs) is comparable to familiar heavy objects.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- NEW LAYOUT CONTAINER: Word Bank and TIDE Steps Side-by-Side (or stacked on mobile) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+            
+            <!-- 1/3 COLUMN: Word Bank -->
+            <div class="lg:col-span-1 p-6 bg-blue-50 border border-blue-200 rounded-lg shadow-md h-fit">
+                <h2 class="text-2xl font-bold text-blue-700 mb-4">Word Bank</h2>
+                <div id="word-bank" class="flex flex-wrap gap-3">
+                    <div id="word-800" data-word="800" class="draggable bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-600 transition duration-150 ease-in-out text-lg font-semibold">800</div>
+                    <div id="word-claws" data-word="claws" class="draggable bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-600 transition duration-150 ease-in-out text-lg font-semibold">claws</div>
+                    <div id="word-meat" data-word="meat" class="draggable bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-600 transition duration-150 ease-in-out text-lg font-semibold">meat</div>
+                    <div id="word-omnivores" data-word="omnivores" class="draggable bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-600 transition duration-150 ease-in-out text-lg font-semibold">omnivores</div>
+                    <div id="word-survive" data-word="survive" class="draggable bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-600 transition duration-150 ease-in-out text-lg font-semibold">survive</div>
+                </div>
+            </div>
+
+            <!-- 2/3 COLUMN: TIDE Structure Assignment -->
+            <div class="lg:col-span-2">
+                <h2 class="text-3xl font-bold text-green-700 mb-6 border-b pb-2">TIDE Step-by-Step Draft</h2>
+
+                <div id="tide-steps" class="space-y-6">
+
+                    <!-- T (Topic) -->
+                    <div class="p-4 bg-green-50 rounded-lg shadow-sm border border-green-200">
+                        <h3 class="text-xl font-semibold text-green-800 mb-2">T (Topic) - Gist / Main Idea</h3>
+                        <p class="text-gray-700">The powerful Grizzly Bear possesses unique traits and feeding habits that allow it to
+                            <span id="drop-target-t" data-correct-word="survive" class="drop-target"></span> in its North American habitat.
+                        </p>
+                    </div>
+
+                    <!-- I (Information 1) & D (Details 1) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- I (Information 1) -->
+                        <div class="p-4 bg-indigo-50 rounded-lg shadow-sm border border-indigo-200">
+                            <h3 class="text-xl font-semibold text-indigo-800 mb-2">I (Information) - Size Quote</h3>
+                            <p class="text-gray-700">1. According to the text, "the Grizzly Bear is a large mammal that can weigh over
+                                <span id="drop-target-i1" data-correct-word="800" class="drop-target"></span> pounds and stand up to eight feet tall on its hind legs."
+                            </p>
+                        </div>
+                        <!-- D (Details 1) -->
+                        <div class="p-4 bg-indigo-100 rounded-lg shadow-sm border border-indigo-300">
+                            <h3 class="text-xl font-semibold text-indigo-800 mb-2">D (Details) - Expand on Size</h3>
+                            <p class="text-gray-700 mb-2">1. This immense size is helpful because</p>
+                            <textarea rows="4" class="w-full p-2 border border-indigo-400 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Type your expansion here. Explain why this size is important for the bear's survival."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- I (Information 2) & D (Details 2) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- I (Information 2) -->
+                        <div class="p-4 bg-rose-50 rounded-lg shadow-sm border border-rose-200">
+                            <h3 class="text-xl font-semibold text-rose-800 mb-2">I (Information) - Diet Quote</h3>
+                            <p class="text-gray-700">2. The author states, "they are classified as
+                                <span id="drop-target-i2-a" data-correct-word="omnivores" class="drop-target"></span>, meaning their diet is diverse and includes both plants and
+                                <span id="drop-target-i2-b" data-correct-word="meat" class="drop-target"></span>."
+                            </p>
+                            <small class="text-gray-500 block mt-2"></small>
+                        </div>
+                        <!-- D (Details 2) -->
+                        <div class="p-4 bg-rose-100 rounded-lg shadow-sm border border-rose-300">
+                            <h3 class="text-xl font-semibold text-rose-800 mb-2">D (Details) - Expand on Diet</h3>
+                            <p class="text-gray-700 mb-2">2. Explain how being an omnivore is a benefit.</p>
+                            <textarea rows="4" class="w-full p-2 border border-rose-400 rounded-md focus:ring-2 focus:ring-rose-500 focus:border-rose-500" placeholder="Type your expansion here."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- E (Ending) -->
+                    <div class="p-4 bg-purple-50 rounded-lg shadow-sm border border-purple-200">
+                        <h3 class="text-xl font-semibold text-purple-800 mb-2">E (Ending) - Concluding Sentence</h3>
+                        <p class="text-gray-700">Overall, the Grizzly Bear is a highly adaptable and powerful mammal that relies on its diet and powerful
+                            <span id="drop-target-e" data-correct-word="claws" class="drop-target"></span> to thrive.
+                        </p>
+                        <small class="text-gray-500 block mt-2"></small>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Final Paragraph -->
+        <div class="mt-10 pt-6 border-t border-gray-300">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Your Final TIDE Paragraph</h2>
+            <p class="text-gray-600 mb-3">Combine your filled-in ideas into a single, cohesive paragraph below.</p>
+            <textarea id="final-paragraph" rows="8" class="w-full p-4 border-2 border-gray-400 rounded-lg focus:ring-4 focus:ring-yellow-500 focus:border-yellow-500 text-lg" placeholder="Write your complete, final paragraph here."></textarea>
+        </div>
+
+    </div>
+
+    <!-- NEW: PDF/Print Button Section -->
+    <div class="max-w-4xl mx-auto mt-6 no-print">
+        <button id="print-button" onclick="window.print()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg transition duration-300 ease-in-out">
+            Save as PDF
+        </button>
+        <p class="text-sm text-gray-500 mt-2 text-center">
+            (Note: You must manually select the "Save as PDF" option and your desired page range in the print dialogue window.)
+        </p>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const draggables = document.querySelectorAll('.draggable');
+            const dropTargets = document.querySelectorAll('.drop-target');
+            let draggedItem = null;
+
+            // --- SCROLL LOGIC FOR DRAG-AND-DROP (Kept for usability) ---
+            let scrollInterval = null;
+            const scrollSpeed = 20;
+            const scrollZone = 100; // 100 pixels from edge
+
+            // Start scrolling when dragging over the document body
+            document.addEventListener('dragover', (e) => {
+                // Check if an item is being actively dragged from our bank
+                if (!draggedItem) return;
+
+                // Prevent default to allow drop
+                e.preventDefault();
+
+                const mouseY = e.clientY;
+                const viewportHeight = window.innerHeight;
+
+                // Clear any existing scroll interval
+                if (scrollInterval) {
+                    clearInterval(scrollInterval);
+                    scrollInterval = null;
+                }
+
+                // Check for scrolling needs
+                if (mouseY < scrollZone) {
+                    // Scroll Up (if not already at the top)
+                    scrollInterval = setInterval(() => {
+                        if (window.scrollY > 0) {
+                            window.scrollBy(0, -scrollSpeed);
+                        } else {
+                            clearInterval(scrollInterval);
+                            scrollInterval = null;
+                        }
+                    }, 50); 
+                } else if (mouseY > viewportHeight - scrollZone) {
+                    // Scroll Down (if not already at the bottom)
+                    scrollInterval = setInterval(() => {
+                        // Check if we are at the bottom of the page
+                        if (window.scrollY + viewportHeight < document.documentElement.scrollHeight) {
+                            window.scrollBy(0, scrollSpeed);
+                        } else {
+                            clearInterval(scrollInterval);
+                            scrollInterval = null;
+                        }
+                    }, 50); 
+                }
+            });
+
+            // Clear scroll interval when drag ends or drops
+            function stopScrolling() {
+                if (scrollInterval) {
+                    clearInterval(scrollInterval);
+                    scrollInterval = null;
+                }
+            }
+            
+            document.addEventListener('dragend', stopScrolling);
+            document.addEventListener('drop', stopScrolling);
+
+
+            // 1. Setup Drag Start
+            draggables.forEach(draggable => {
+                draggable.setAttribute('draggable', true);
+                draggable.addEventListener('dragstart', (e) => {
+                    draggedItem = draggable;
+                    e.dataTransfer.setData('text/plain', draggable.dataset.word);
+                    // Hide the original word slightly during drag
+                    setTimeout(() => draggable.style.opacity = '0.5', 0);
+                });
+
+                draggable.addEventListener('dragend', () => {
+                    // Restore opacity unless it was successfully dropped (handled in drop event)
+                    if (draggedItem && draggedItem.style.opacity !== '0') {
+                        draggedItem.style.opacity = '1';
+                    }
+                    draggedItem = null;
+                });
+            });
+
+            // 2. Setup Drop Targets
+            dropTargets.forEach(target => {
+                // Prevent default drag behavior (needed for drag-and-drop)
+                target.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    target.classList.add('drag-over');
+                });
+
+                target.addEventListener('dragleave', () => {
+                    target.classList.remove('drag-over');
+                });
+
+                target.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    target.classList.remove('drag-over');
+
+                    const word = e.dataTransfer.getData('text/plain');
+                    const correctWord = target.dataset.correctWord;
+
+                    // Check if the target is empty
+                    if (target.children.length === 0) {
+                        // Create the dropped word element
+                        const droppedElement = document.createElement('span');
+                        droppedElement.classList.add('dropped-word');
+                        droppedElement.textContent = word;
+
+                        // Check for correctness (APPLY RED/GREEN COLOR)
+                        if (word === correctWord) {
+                            droppedElement.classList.add('bg-green-500');
+                        } else {
+                            droppedElement.classList.add('bg-red-500'); // Highlight incorrect in red
+                        }
+
+                        // Append the word and hide the original from the word bank
+                        target.appendChild(droppedElement);
+                        const originalWordElement = document.getElementById(`word-${word}`);
+
+                        if (originalWordElement) {
+                            originalWordElement.style.display = 'none';
+                        }
+                    }
+                });
+
+                // BONUS: Allow double-click to remove word (make the assignment editable)
+                target.addEventListener('dblclick', (e) => {
+                    const droppedWordSpan = e.target.querySelector('.dropped-word');
+                    if (droppedWordSpan) {
+                        const wordText = droppedWordSpan.textContent;
+                        
+                        // Remove the dropped word
+                        droppedWordSpan.remove();
+                        
+                        // Show the word back in the bank
+                        const originalWordElement = document.getElementById(`word-${wordText}`);
+                        if (originalWordElement) {
+                            originalWordElement.style.display = 'block';
+                            originalWordElement.style.opacity = '1'; // Ensure opacity is restored
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
